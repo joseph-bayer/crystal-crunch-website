@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Pokémon Crystal Crunch: daily checklist, download and tools</title>
+		<meta name="description" content="Pokémon Crystal Crunch, an enhancement hack of Pokémon Crystal: download the patch, find the tools, and see everything you can do in the game today." />
+		<meta name="theme-color" content="#cfe9f6" />
+		<!-- The theme before the first paint: the one picked on the page, else the system's (src/theme.ts) -->
+		<script>
+			try {
+				var t = localStorage.getItem("crystal-crunch-theme");
+				if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+			} catch (e) {}
+		</script>
+		<link rel="canonical" href="https://joseph-bayer.github.io/crystal-crunch-website/" />
+		<!-- The owner's 32x32 pixel icon at 1x to 4x, so the browser can pick a whole multiple -->
+		<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+		<link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png" />
+		<link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png" />
+		<link rel="icon" type="image/png" sizes="128x128" href="./favicon-128.png" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Pokémon Crystal Crunch" />
+		<meta property="og:title" content="Pokémon Crystal Crunch" />
+		<meta property="og:description" content="An enhancement hack of Pokémon Crystal. Download the patch, find the tools, and see what you can do in the game today." />
+		<meta property="og:url" content="https://joseph-bayer.github.io/crystal-crunch-website/" />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content="Pokémon Crystal Crunch" />
+		<meta name="twitter:description" content="An enhancement hack of Pokémon Crystal. Download the patch, find the tools, and see what you can do in the game today." />
+
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "WebSite",
+						"@id": "https://joseph-bayer.github.io/crystal-crunch-website/#website",
+						"name": "Pokémon Crystal Crunch",
+						"url": "https://joseph-bayer.github.io/crystal-crunch-website/",
+						"about": { "@id": "https://joseph-bayer.github.io/crystal-crunch-website/#game" }
+					},
+					{
+						"@type": "VideoGame",
+						"@id": "https://joseph-bayer.github.io/crystal-crunch-website/#game",
+						"name": "Pokémon Crystal Crunch",
+						"description": "An enhancement hack of Pokémon Crystal with following Pokémon, Pokémon in the overworld, new cosmetic forms, a more important Unown, and many quality of life improvements, designed with a pre-Gen 3 mindset.",
+						"genre": ["Role-playing", "ROM hack"],
+						"gamePlatform": "Game Boy Color",
+						"author": { "@type": "Person", "name": "joseph-bayer", "url": "https://github.com/joseph-bayer" },
+						"isBasedOn": { "@type": "VideoGame", "name": "Pokémon Crystal" },
+						"softwareVersion": "2.1.1",
+						"downloadUrl": "https://github.com/joseph-bayer/crystal-crunch/releases/latest",
+						"sameAs": ["https://github.com/joseph-bayer/crystal-crunch", "https://www.pokecommunity.com/threads/pok%C3%A9mon-crystal-crunch-v2-1-released-12-06-2026-new-minigames-swarms-qol-features-and-more.544350/"]
+					}
+				]
+			}
+		</script>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>

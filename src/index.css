@@ -1,0 +1,256 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/nunito";
+
+@custom-variant dark (&:is(.dark *));
+
+.pixelated {
+	image-rendering: pixelated;
+}
+
+@theme inline {
+	--font-heading: "Nunito Variable", sans-serif;
+	--font-sans: "Nunito Variable", sans-serif;
+	--color-band: var(--band);
+	--color-today: var(--today);
+	--color-ok: var(--ok);
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+	/* The Crystal cartridge: clear ice blue, navy ink, crystal violet as the one accent */
+	--background: #dcEEF8;
+	--foreground: #15284b;
+	--card: rgb(255 255 255 / 0.62);
+	--card-foreground: #15284b;
+	--popover: #ffffff;
+	--popover-foreground: #15284b;
+	--primary: #6f45c9;
+	--primary-foreground: #ffffff;
+	--secondary: rgb(255 255 255 / 0.7);
+	--secondary-foreground: #15284b;
+	--muted: #e6f1f8;
+	--muted-foreground: #4d6286;
+	--accent: #ece6fb;
+	--accent-foreground: #15284b;
+	--destructive: #c2413a;
+	--border: #9cc3dd;
+	--input: #7f9ec0;
+	--ring: #6f45c9;
+	--chart-1: #6f45c9;
+	--chart-2: #3a62d6;
+	--chart-3: #1f9c8a;
+	--chart-4: #8095b8;
+	--chart-5: #15284b;
+	--radius: 1.125rem;
+	--sidebar: #ffffff;
+	--sidebar-foreground: #15284b;
+	--sidebar-primary: #6f45c9;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #ece6fb;
+	--sidebar-accent-foreground: #15284b;
+	--sidebar-border: #9cc3dd;
+	--sidebar-ring: #6f45c9;
+	/* The week cards' day bands: other days a muted blue, today crystal violet */
+	--band: #8095b8;
+	--today: #6f45c9;
+	/* "Open now" */
+	--ok: #1f8c7c;
+	/* Light through the clear cartridge: ice blue into lilac */
+	--page: linear-gradient(160deg, #e3f3fb 0%, #cfe9f6 45%, #e9e2fb 100%);
+	--card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 24px -14px rgb(40 80 140 / 0.5);
+	/* Snow in the dark theme's navy; the title bar's glass */
+	--snow: #10233a;
+	--glass: rgb(227 243 251 / 0.55);
+}
+
+/* The cartridge at night: deep navy, ice-blue ink, the violet a step lighter */
+.dark {
+	color-scheme: dark;
+	--background: #0f1a2e;
+	--foreground: #dbe7f5;
+	--card: rgb(28 42 70 / 0.62);
+	--card-foreground: #dbe7f5;
+	--popover: #18243b;
+	--popover-foreground: #dbe7f5;
+	--primary: #8a63e0;
+	--primary-foreground: #ffffff;
+	--secondary: rgb(255 255 255 / 0.08);
+	--secondary-foreground: #dbe7f5;
+	--muted: #1b2a44;
+	--muted-foreground: #9fb2cf;
+	--accent: #2a2350;
+	--accent-foreground: #dbe7f5;
+	--destructive: #ef6b62;
+	--border: #2f4a6e;
+	--input: #4a678f;
+	--ring: #8a63e0;
+	--chart-1: #8a63e0;
+	--chart-2: #6f8ff0;
+	--chart-3: #3cc0ab;
+	--chart-4: #4a5f84;
+	--chart-5: #dbe7f5;
+	--sidebar: #18243b;
+	--sidebar-foreground: #dbe7f5;
+	--sidebar-primary: #8a63e0;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #2a2350;
+	--sidebar-accent-foreground: #dbe7f5;
+	--sidebar-border: #2f4a6e;
+	--sidebar-ring: #8a63e0;
+	--band: #4a5f84;
+	--today: #7b55d6;
+	--ok: #1f8c7c;
+	--page: linear-gradient(160deg, #0c1a2c 0%, #10233a 45%, #1d1736 100%);
+	--card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 24px -14px rgb(0 0 0 / 0.7);
+	--snow: #ffffff;
+	--glass: rgb(12 26 44 / 0.55);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+	}
+  body {
+    @apply text-foreground;
+    background: var(--page) fixed;
+    min-height: 100vh;
+	}
+  /* Cards are frosted panes */
+  [data-slot="card"] {
+    backdrop-filter: blur(6px);
+    box-shadow: var(--card-shadow);
+	}
+  html {
+    @apply font-sans;
+    /* Keep room for the page scrollbar, so its coming and going doesn't change the width (which
+       made the preview's Fit scale flip between side by side and stacked). */
+    scrollbar-gutter: stable;
+	}
+  /* Tailwind 4 gives buttons the default arrow; anything clickable gets the hand. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+	}
+  /* Radix hides a select list's scrollbar (it scrolls with arrows at the ends); show it, so a long list
+     like the collisions shows that it scrolls and how far. */
+  [data-radix-select-viewport] {
+    scrollbar-width: thin !important;
+	}
+  [data-radix-select-viewport]::-webkit-scrollbar {
+    display: block !important;
+	}
+}
+
+/* The header: title, tabs and Folders (main); the map picker and stats (map); the action buttons.
+   Narrow: three left-aligned lines. Medium: main with the actions on the right, then the map line.
+   Wide: one line. Each group stays whole. */
+.app-header {
+	display: grid;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "main" "map" "actions";
+}
+.app-header-main { grid-area: main; }
+.app-header-map { grid-area: map; }
+.app-header-actions { grid-area: actions; }
+.app-header-actions:empty, .app-header-map:empty { display: none; }
+@media (min-width: 900px) {
+	.app-header {
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-areas: "main actions" "map map";
+	}
+	.app-header-actions { justify-content: flex-end; }
+}
+@media (min-width: 1600px) {
+	.app-header {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas: "main map actions";
+	}
+}
+/* The snow: fixed behind everything, at full strength at the window's edges, fading to a quarter
+   over the content (the column is 64rem wide); on narrow screens it fades over the outer fifth */
+.snow {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 0;
+	--edge: max(20%, calc(50% - 32rem));
+	mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.25) var(--edge), rgb(0 0 0 / 0.25) calc(100% - var(--edge)), #000 100%);
+}
+
+/* The sticky title bar: frosted glass, the page blurred and brightened through it */
+.glass-bar {
+	background: var(--glass);
+	backdrop-filter: blur(20px) saturate(180%);
+	border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+/* The intro's running Suicune beside the title, at its own size. Each frame shows for four of the
+   game's frames, as in the intro; still on its first frame for anyone who asks for less motion. */
+.suicune-run {
+	width: 64px;
+	height: 48px;
+	background-size: 256px 48px;
+	background-repeat: no-repeat;
+	image-rendering: pixelated;
+	animation: suicune-run 0.267s steps(4) infinite;
+}
+
+/* Its navy sprite colors vanish on the dark page: a faint pale outline keeps it visible */
+.dark .suicune-run {
+	filter: drop-shadow(1px 0 0 #9fb2cf) drop-shadow(-1px 0 0 #9fb2cf) drop-shadow(0 1px 0 #9fb2cf) drop-shadow(0 -1px 0 #9fb2cf);
+}
+
+@keyframes suicune-run {
+	to {
+		background-position: -256px 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.suicune-run {
+		animation: none;
+	}
+}
