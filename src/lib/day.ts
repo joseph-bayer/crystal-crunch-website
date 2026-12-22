@@ -23,6 +23,8 @@ export interface DailyEvent {
 	days: Weekday[];
 	time?: Window;
 	once?: boolean;
+	// A weekly event can be done on any day, once a week: the weekday its week starts on
+	weekly?: Weekday;
 }
 
 export interface DailyData {
@@ -200,3 +202,41 @@ export function rememberOnce(events: DailyEvent[], once: string[], ids: string[]
 
 // The boxes to show ticked: today's ticks plus every once-only event ever ticked.
 export const withOnce = (ticks: Ticks, once: string[]): Ticks => ({ date: ticks.date, done: [...new Set([...ticks.done, ...once])] });
+
+// Weekly events (the Lucky Number Show): ticked once, they stay done until their week starts again.
+// Kept as each event's id and the local date its week started when it was ticked.
+export const WEEKLY_KEY = "crystal-crunch-weekly";
+
+export type WeeklyTicks = Record<string, string>;
+
+// The local date the week containing `date` started on: the latest `start` weekday on or before it.
+export function weekStart(date: Date, start: Weekday): string {
+	const back = (date.getDay() - WEEKDAYS.indexOf(start) + 7) % 7;
+	return dateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - back));
+}
+
+export function loadWeekly(store: Pick<KeyValueStore, "getItem">): WeeklyTicks {
+	try {
+		const saved = JSON.parse(store.getItem(WEEKLY_KEY) ?? "null") as unknown;
+		if (saved && typeof saved === "object" && !Array.isArray(saved))
+			return Object.fromEntries(Object.entries(saved).filter((e): e is [string, string] => typeof e[1] === "string"));
+	} catch {
+		// unreadable: nothing done this week
+	}
+	return {};
+}
+
+export const saveWeekly = (store: Pick<KeyValueStore, "setItem">, weekly: WeeklyTicks) => store.setItem(WEEKLY_KEY, JSON.stringify(weekly));
+
+export const doneThisWeek = (event: DailyEvent, weekly: WeeklyTicks, now: Date) => !!event.weekly && weekly[event.id] === weekStart(now, event.weekly);
+
+// Marks the weekly events among `ids` done for the week `now` is in; the rest are left to the day's
+// ticks. There's no unticking: a weekly tick lapses by itself when its next week starts.
+export function rememberWeekly(events: DailyEvent[], weekly: WeeklyTicks, ids: string[], now: Date): WeeklyTicks {
+	const next = { ...weekly };
+	for (const e of events) if (e.weekly && ids.includes(e.id)) next[e.id] = weekStart(now, e.weekly);
+	return next;
+}
+
+// The ids of the weekly events done this week, to count and show as done beside the day's ticks.
+export const weeklyDone = (events: DailyEvent[], weekly: WeeklyTicks, now: Date) => events.filter((e) => doneThisWeek(e, weekly, now)).map((e) => e.id);

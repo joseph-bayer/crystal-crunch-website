@@ -1,7 +1,7 @@
 {
 	"format": 1,
 	"release": "2.2",
-	"commit": "68d8e887e0f78fd2bb94afe609ad71fcca4a8ad8",
+	"commit": "0d01c5eae125a61b191aad8094739bb714cf94ac",
 	"weekdays": [
 		"SUNDAY",
 		"MONDAY",
@@ -233,6 +233,22 @@
 			}
 		},
 		{
+			"id": "lucky-number",
+			"name": "Lucky Number Show",
+			"what": "A new lucky number is drawn each Friday; check your Pokémon's ID numbers for a prize.",
+			"where": "Station 8.5; claim prizes at Radio Tower 1F, Goldenrod City",
+			"days": [
+				"SUNDAY",
+				"MONDAY",
+				"TUESDAY",
+				"WEDNESDAY",
+				"THURSDAY",
+				"FRIDAY",
+				"SATURDAY"
+			],
+			"weekly": "FRIDAY"
+		},
+		{
 			"id": "haircut-older",
 			"name": "Haircut (older brother)",
 			"what": "A haircut makes a Pokémon happier. One haircut a day between the two brothers.",
@@ -275,15 +291,6 @@
 			"days": [
 				"SATURDAY",
 				"SUNDAY"
-			]
-		},
-		{
-			"id": "lucky-number",
-			"name": "Lucky Number Show",
-			"what": "A new lucky number is drawn each Friday; check your Pokémon's ID numbers for a prize.",
-			"where": "Station 8.5; claim prizes at Radio Tower 1F, Goldenrod City",
-			"days": [
-				"FRIDAY"
 			]
 		},
 		{

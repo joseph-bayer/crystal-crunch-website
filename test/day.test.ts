@@ -10,6 +10,13 @@ import {
 	eventsFor,
 	gather,
 	rememberOnce,
+	rememberWeekly,
+	doneThisWeek,
+	loadWeekly,
+	saveWeekly,
+	weekStart,
+	weeklyDone,
+	WEEKLY_KEY,
 	withOnce,
 	loadProgress,
 	PROGRESS_KEY,
@@ -51,6 +58,7 @@ describe("the data", () => {
 			assert.equal(data.release, release);
 			assert.deepEqual(data.weekdays, [...WEEKDAYS]);
 			for (const e of data.events) assert.ok(e.days.length > 0 && e.days.every((d) => WEEKDAYS.includes(d)), e.id);
+			for (const e of data.events) if (e.weekly) assert.ok(WEEKDAYS.includes(e.weekly) && e.days.length === WEEKDAYS.length, e.id);
 		});
 	}
 });
@@ -203,5 +211,52 @@ describe("the week cards' dates", () => {
 		const week = weekOf(new Date(2026, 11, 31, 15)); // a Thursday
 		assert.deepEqual(week.map(dateKey), ["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]);
 		assert.equal(weekOf(new Date(2026, 11, 6)).map(dateKey)[0], "2026-12-06");
+	});
+});
+
+describe("weekly events", () => {
+	const lucky = latest.events.find((e) => e.id === "lucky-number")!;
+
+	test("the Lucky Number Show is an every-day event whose week starts on Friday", () => {
+		assert.equal(lucky.weekly, "FRIDAY");
+		assert.ok(eventsFor(latest, "TUESDAY").daily.includes(lucky));
+		// It's the last of the every-day events
+		assert.equal(eventsFor(latest, "TUESDAY").daily.at(-1), lucky);
+	});
+
+	test("a week starts on its weekday, on or before the date, across a month and a year", () => {
+		assert.equal(weekStart(new Date(2026, 11, 25), "FRIDAY"), "2026-12-25"); // a Friday: its own week
+		assert.equal(weekStart(new Date(2026, 11, 31), "FRIDAY"), "2026-12-25"); // the Thursday after
+		assert.equal(weekStart(new Date(2027, 0, 1), "FRIDAY"), "2027-01-01"); // the next Friday
+		assert.equal(weekStart(new Date(2026, 11, 26, 23, 59), "FRIDAY"), "2026-12-25");
+	});
+
+	test("a tick lasts through Thursday and lapses on Friday", () => {
+		const ticked = rememberWeekly(latest.events, {}, [lucky.id], new Date(2026, 11, 25, 9));
+		assert.deepEqual(ticked, { "lucky-number": "2026-12-25" });
+		assert.ok(doneThisWeek(lucky, ticked, new Date(2026, 11, 31, 23)));
+		assert.ok(!doneThisWeek(lucky, ticked, new Date(2027, 0, 1, 0)));
+		assert.deepEqual(weeklyDone(latest.events, ticked, new Date(2026, 11, 28)), ["lucky-number"]);
+	});
+
+	test("a Thursday tick lapses the next day", () => {
+		const ticked = rememberWeekly(latest.events, {}, [lucky.id], new Date(2026, 11, 31));
+		assert.ok(doneThisWeek(lucky, ticked, new Date(2026, 11, 31)));
+		assert.ok(!doneThisWeek(lucky, ticked, new Date(2027, 0, 1)));
+	});
+
+	test("only weekly events are remembered; the rest are the day's", () => {
+		assert.deepEqual(rememberWeekly(latest.events, {}, ["crane-game", "sunny"], new Date(2026, 11, 25)), {});
+	});
+
+	test("the week's ticks are kept apart from the day's, and survive an unreadable value", () => {
+		const store = new MemoryStore();
+		saveWeekly(store, { "lucky-number": "2026-12-25" });
+		assert.deepEqual(loadWeekly(store), { "lucky-number": "2026-12-25" });
+		assert.equal(loadTicks(store, "2026-12-26").done.length, 0);
+		store.setItem(WEEKLY_KEY, "{not json");
+		assert.deepEqual(loadWeekly(store), {});
+		store.setItem(WEEKLY_KEY, JSON.stringify({ "lucky-number": 5 }));
+		assert.deepEqual(loadWeekly(store), {});
 	});
 });

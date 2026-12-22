@@ -10,9 +10,9 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Separator } from "@/components/ui/separator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { LucideIcon } from "lucide-react";
 
+import { Hint } from "./Hint";
 import { EVENT_ICONS, GROUP_ICONS, REMATCH_ICON } from "./icons";
 
 import {
@@ -22,8 +22,11 @@ import {
 	gather,
 	loadOnce,
 	loadTicks,
+	loadWeekly,
 	rememberOnce,
+	rememberWeekly,
 	saveOnce,
+	saveWeekly,
 	rematchId,
 	saveTicks,
 	timeOfDay,
@@ -32,6 +35,7 @@ import {
 	unlocked,
 	withOnce,
 	weekdayOf,
+	weeklyDone,
 	weekOf,
 	windowLabel,
 	windowState,
@@ -56,15 +60,17 @@ type OnToggle = (ids: string[], on: boolean) => void;
 const BOX = "mt-1 size-5 border-muted-foreground/60";
 
 // The game's time of day as a symbol beside the clock, as tall as the clock's text, its name on hover
-// and for screen readers.
+// or tap and for screen readers.
 const TIME_ICONS = { Morning: SunriseIcon, Day: SunIcon, Evening: SunsetIcon, Night: MoonIcon } as Record<string, typeof SunIcon>;
 
 function TimeOfDayIcon({ name }: { name: string }) {
 	const Icon = TIME_ICONS[name] ?? SunIcon;
 	return (
-		<span title={`${name} in the game`} className="inline-flex text-base">
-			<Icon className="size-[1em] text-foreground" aria-label={`${name} in the game`} role="img" />
-		</span>
+		<Hint text={`${name} in the game`}>
+			<button type="button" className="inline-flex cursor-default text-base" aria-label={`${name} in the game`}>
+				<Icon className="size-[1em] text-foreground" aria-hidden />
+			</button>
+		</Hint>
 	);
 }
 
@@ -91,7 +97,7 @@ function useTicks(today: string): [Ticks, OnToggle, () => void] {
 	return [ticks, (ids, on) => set(ids.length === 1 ? toggle(ticks, ids[0]!, on) : toggleAll(ticks, ids, on)), () => set({ date: today, done: [] })];
 }
 
-function Item({ id, icon: Icon, title, detail, where, badges, checked, onChange }: {
+function Item({ id, icon: Icon, title, detail, where, badges, checked, doneForWeek, onChange }: {
 	id: string;
 	icon?: LucideIcon;
 	title: string;
@@ -99,13 +105,19 @@ function Item({ id, icon: Icon, title, detail, where, badges, checked, onChange 
 	where?: string;
 	badges?: React.ReactNode;
 	checked: boolean;
+	// A weekly event done this week: no box to tick, just the badge until its week starts again
+	doneForWeek?: boolean;
 	onChange: (on: boolean) => void;
 }) {
 	const box = `check-${id}`;
 	return (
 		<li className="flex items-start gap-3 py-2">
-			<Checkbox id={box} checked={checked} onCheckedChange={(v) => onChange(v === true)} className={BOX} />
-			<label htmlFor={box} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
+			{doneForWeek ? (
+				<Badge className="mt-1 shrink-0 border-ok bg-ok text-white">Done this week</Badge>
+			) : (
+				<Checkbox id={box} checked={checked} onCheckedChange={(v) => onChange(v === true)} className={BOX} />
+			)}
+			<label htmlFor={doneForWeek ? undefined : box} className={`flex min-w-0 flex-1 flex-col gap-0.5 ${doneForWeek ? "" : "cursor-pointer"}`}>
 				<span className="flex flex-wrap items-center gap-2">
 					{/* The icon in the crystal violet */}
 					<span className={`inline-flex items-center gap-1.5 font-semibold ${checked ? "text-muted-foreground line-through" : ""}`}>
@@ -137,6 +149,7 @@ function EventBadges({ event, hour }: { event: DailyEvent; hour: number }) {
 				</Badge>
 			)}
 			{event.once && <Badge className="bg-primary/15 text-primary">Once</Badge>}
+			{event.weekly && <Badge className="bg-primary/15 text-primary">Weekly · new number {dayName(event.weekly)}s</Badge>}
 		</>
 	);
 }
@@ -151,6 +164,7 @@ function EventItem({ event, hour, ticks, onToggle }: { event: DailyEvent; hour: 
 			detail={event.what}
 			badges={<EventBadges event={event} hour={hour} />}
 			checked={ticks.done.includes(event.id)}
+			doneForWeek={!!event.weekly && ticks.done.includes(event.id)}
 			onChange={(on) => onToggle([event.id], on)}
 		/>
 	);
@@ -201,18 +215,15 @@ function EventList({ events, hour, ticks, onToggle }: { events: DailyEvent[]; ho
 	);
 }
 
-// An info icon whose tooltip says where a trainer waits.
+// An info icon whose hint says where a trainer waits.
 function PlaceInfo({ place }: { place?: string }) {
 	if (!place) return null;
 	return (
-		<Tooltip>
-			<TooltipTrigger asChild>
-				<button type="button" className="text-muted-foreground hover:text-foreground" aria-label={`Where: ${place}`} onClick={(e) => e.preventDefault()}>
-					<InfoIcon className="size-4" />
-				</button>
-			</TooltipTrigger>
-			<TooltipContent>{place}</TooltipContent>
-		</Tooltip>
+		<Hint text={place}>
+			<button type="button" className="text-muted-foreground hover:text-foreground" aria-label={`Where: ${place}`}>
+				<InfoIcon className="size-4" />
+			</button>
+		</Hint>
 	);
 }
 
@@ -266,14 +277,25 @@ export function Checklist({ data, now, progress }: { data: DailyData; now: Date;
 	const [dayTicks, onDayToggle, clear] = useTicks(today);
 	// Once-only events stay ticked from the day they were done
 	const [once, setOnce] = useState(() => loadOnce(localStorage));
-	const ticks = withOnce(dayTicks, once);
+	// Weekly events stay done until their week starts again; "Clear today" leaves them be
+	const [weekly, setWeekly] = useState(() => loadWeekly(localStorage));
+	const thisWeek = weeklyDone(data.events, weekly, now);
+	const ticks = withOnce(dayTicks, [...once, ...thisWeek]);
 	const onToggle: OnToggle = (ids, on) => {
-		const next = rememberOnce(data.events, once, ids, on);
+		const weeklyIds = ids.filter((id) => data.events.some((e) => e.id === id && e.weekly));
+		if (on && weeklyIds.length > 0) {
+			const nextWeekly = rememberWeekly(data.events, weekly, weeklyIds, now);
+			saveWeekly(localStorage, nextWeekly);
+			setWeekly(nextWeekly);
+		}
+		const dayIds = ids.filter((id) => !weeklyIds.includes(id));
+		if (dayIds.length === 0) return;
+		const next = rememberOnce(data.events, once, dayIds, on);
 		if (next.length !== once.length || next.some((id) => !once.includes(id))) {
 			saveOnce(localStorage, next);
 			setOnce(next);
 		}
-		onDayToggle(ids, on);
+		onDayToggle(dayIds, on);
 	};
 	const { daily, today: todays } = eventsFor(data, day);
 	const rematches = data.rematches[day] ?? [];
@@ -354,16 +376,19 @@ export function Checklist({ data, now, progress }: { data: DailyData; now: Date;
 									</span>
 									<ul className="flex flex-col gap-1 p-3 text-sm text-muted-foreground">
 										{data.events
-											.filter((e) => !everyDay(e) && e.days.includes(d))
+											.filter((e) => (!everyDay(e) && e.days.includes(d)) || e.weekly === d)
 											.map((e) => {
 												const Icon = EVENT_ICONS[e.id];
 												const open = unlocked(e, progress);
-												return (
-													<li key={e.id} className={`flex items-center gap-2 ${open ? "" : "opacity-50"}`} title={open ? undefined : `Needs ${names[e.needs!]}`}>
+												// A weekly event shows on the day its week starts
+												const name = e.weekly ? `${e.name} (new number)` : e.name;
+												const line = (
+													<span className={`flex items-center gap-2 ${open ? "" : "opacity-50"}`} tabIndex={open ? undefined : 0}>
 														{Icon && <Icon className={`size-4 shrink-0 ${isToday ? "text-primary" : ""}`} aria-hidden />}
-														{e.name}
-													</li>
+														{name}
+													</span>
 												);
+												return <li key={e.id}>{open ? line : <Hint text={`Needs ${names[e.needs!]}`}>{line}</Hint>}</li>;
 											})}
 									</ul>
 								</div>
