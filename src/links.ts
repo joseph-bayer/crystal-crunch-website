@@ -13,7 +13,7 @@ export interface SiteLink {
 	icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
-export const RELEASE = "2.1.1";
+export const RELEASE = "2.2";
 
 export const LINKS: SiteLink[] = [
 	{ label: "Download the patch", url: "https://github.com/joseph-bayer/crystal-crunch/releases/latest", note: `Version ${RELEASE}: the .bps patch for your own Pokémon Crystal ROM`, icon: DownloadIcon },
